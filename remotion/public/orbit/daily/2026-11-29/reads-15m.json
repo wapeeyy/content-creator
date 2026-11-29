@@ -1,0 +1,78 @@
+[
+ {
+  "ca": "GXjSWDoMQkDEbhon9ALxz8chUUsVKg3x8V3NajjDpump",
+  "sym": "MoonBoy",
+  "tf": "15m",
+  "chart": "remotion/public/orbit/daily/2026-11-29/MoonBoy-15m.png",
+  "read": {
+   "bias": "Bearish",
+   "score": "-40",
+   "levels": [
+    [
+     "R2",
+     "$0.0009948",
+     "+27.0%"
+    ],
+    [
+     "R1",
+     "$0.0009159",
+     "+16.9%"
+    ],
+    [
+     "Now",
+     "$0.0007835",
+     "RSI 39"
+    ],
+    [
+     "S1",
+     "$0.0007155",
+     "-8.7%"
+    ],
+    [
+     "S2",
+     "$0.0006077",
+     "-22.4%"
+    ],
+    [
+     "POC",
+     "$0.0004922",
+     "-37.2%"
+    ],
+    [
+     "Value",
+     "$0.0003367 – $0.0009587",
+     "70% vol"
+    ],
+    [
+     "Invalid",
+     "$0.001013",
+     "+29.3%"
+    ]
+   ],
+   "why": [
+    "Lower highs and lower lows — downtrend structure",
+    "Last break: CHoCH down through $0.0004439",
+    "EMA 20 below EMA 50 — short-term momentum down",
+    "Price above VWAP — buyers in control of the session",
+    "Price above the point of control (busiest price)",
+    "RSI 39 — neutral"
+   ],
+   "watch": [
+    "Break and close above $0.0009328 → next resistance $0.0009948",
+    "Lose $0.0006986 → likely revisit $0.0006077",
+    "Golden pocket (0.5–0.618 of the pump): $0.0007264 – $0.0008895",
+    "Bearish view is invalid on a close above $0.001013"
+   ]
+  },
+  "mtf": [
+   [
+    "5m",
+    "Bearish",
+    "",
+    "36",
+    "$0.0005969",
+    "$0.0009159"
+   ]
+  ]
+ }
+]

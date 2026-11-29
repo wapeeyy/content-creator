@@ -1,0 +1,237 @@
+[
+ {
+  "ca": "PgFtGGquvnv2zEkjG2N2QPvBTBrafuExGYEqahRpump",
+  "sym": "BRUH",
+  "tf": "1h",
+  "chart": "remotion/public/orbit/daily/2026-11-29/BRUH-1h.png",
+  "read": {
+   "bias": "Bullish",
+   "score": "+80",
+   "levels": [
+    [
+     "Now",
+     "$0.01255",
+     "RSI 75"
+    ],
+    [
+     "S1",
+     "$0.008459",
+     "-32.6%"
+    ],
+    [
+     "S2",
+     "$0.007083",
+     "-43.5%"
+    ],
+    [
+     "POC",
+     "$0.008255",
+     "-34.2%"
+    ],
+    [
+     "Value",
+     "$0.005073 – $0.01061",
+     "70% vol"
+    ],
+    [
+     "Invalid",
+     "$0.004337",
+     "-65.4%"
+    ]
+   ],
+   "why": [
+    "Higher highs and higher lows — uptrend structure",
+    "Last break: CHoCH up through $0.006383",
+    "EMA 20 above EMA 50 — short-term momentum up",
+    "Price above VWAP — buyers in control of the session",
+    "Price above the point of control (busiest price)",
+    "RSI 75 — overbought, pullback risk"
+   ],
+   "watch": [
+    "Lose $0.008271 → likely revisit $0.007083",
+    "Golden pocket (0.5–0.618 of the pump): $0.008470 – $0.009776",
+    "Bullish view is invalid on a close below $0.004337"
+   ]
+  },
+  "mtf": [
+   [
+    "5m",
+    "Bearish",
+    "",
+    "47",
+    "$0.01240",
+    "$0.01263"
+   ],
+   [
+    "1h",
+    "Bullish",
+    "",
+    "75",
+    "$0.008459",
+    "—"
+   ],
+   [
+    "4h",
+    "Bullish",
+    "",
+    "70",
+    "$0.006372",
+    "—"
+   ]
+  ]
+ },
+ {
+  "ca": "Fo2HAwr7ZAUM2bSZ7MWSi16e3aWGpbw5MsUDYCttpump",
+  "sym": "PUMPCHAN",
+  "tf": "1h",
+  "chart": "remotion/public/orbit/daily/2026-11-29/PUMPCHAN-1h.png",
+  "read": {
+   "bias": "Bullish",
+   "score": "+70",
+   "levels": [
+    [
+     "Now",
+     "$0.01088",
+     "RSI 28"
+    ],
+    [
+     "S1",
+     "$0.01053",
+     "-3.2%"
+    ],
+    [
+     "S2",
+     "$0.009126",
+     "-16.1%"
+    ],
+    [
+     "POC",
+     "$0.008966",
+     "-17.6%"
+    ],
+    [
+     "Value",
+     "$0.003895 – $0.01452",
+     "70% vol"
+    ],
+    [
+     "Invalid",
+     "$0.01686",
+     "+55.0%"
+    ]
+   ],
+   "why": [
+    "Higher highs and higher lows — uptrend structure",
+    "Last break: CHoCH down through $0.01686",
+    "EMA 20 above EMA 50 — short-term momentum up",
+    "Price above VWAP — buyers in control of the session",
+    "Price above the point of control (busiest price)",
+    "RSI 28 — oversold, bounce possible"
+   ],
+   "watch": [
+    "Lose $0.01034 → likely revisit $0.009126",
+    "Golden pocket (0.5–0.618 of the pump): $0.007411 – $0.009691",
+    "Bullish view is invalid on a close below $0.01686"
+   ]
+  },
+  "mtf": [
+   [
+    "5m",
+    "Bearish",
+    "",
+    "32",
+    "—",
+    "$0.01206"
+   ],
+   [
+    "1h",
+    "Bullish",
+    "",
+    "28",
+    "$0.01053",
+    "—"
+   ]
+  ]
+ },
+ {
+  "ca": "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
+  "sym": "TRUMP",
+  "tf": "1h",
+  "chart": "remotion/public/orbit/daily/2026-11-29/TRUMP-1h.png",
+  "read": {
+   "bias": "Bearish",
+   "score": "-55",
+   "levels": [
+    [
+     "R2",
+     "$1.1159",
+     "+11.4%"
+    ],
+    [
+     "R1",
+     "$1.1052",
+     "+10.3%"
+    ],
+    [
+     "Now",
+     "$1.0018",
+     "RSI 39"
+    ],
+    [
+     "POC",
+     "$1.1259",
+     "+12.4%"
+    ],
+    [
+     "Value",
+     "$1.0767 – $1.152",
+     "70% vol"
+    ],
+    [
+     "Invalid",
+     "$1.1206",
+     "+11.9%"
+    ]
+   ],
+   "why": [
+    "Mixed swings — no clean trend structure",
+    "Last break: BOS down through $1.045",
+    "EMA 20 below EMA 50 — short-term momentum down",
+    "Price below VWAP — sellers in control of the session",
+    "Price below the point of control (busiest price)",
+    "RSI 39 — neutral"
+   ],
+   "watch": [
+    "Break and close above $1.108 → next resistance $1.116",
+    "Golden pocket (0.5–0.618 of the drop): $1.077 – $1.104",
+    "Bearish view is invalid on a close above $1.121"
+   ]
+  },
+  "mtf": [
+   [
+    "1h",
+    "Bearish",
+    "",
+    "39",
+    "—",
+    "$1.1052"
+   ],
+   [
+    "4h",
+    "Bearish",
+    "",
+    "34",
+    "—",
+    "$1.6202"
+   ],
+   [
+    "1D",
+    "Bearish",
+    "",
+    "26",
+    "—",
+    "$1.4135"
+   ]
+  ]
+ }
+]
