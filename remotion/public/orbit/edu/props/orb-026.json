@@ -1,0 +1,1 @@
+{"code": "ORB-026", "question": "Which data check do you run first on a new Solana coin?", "options": [["Holder split", "Top 10, largest wallet, dev share"], ["LP lock", "Can the liquidity be removed?"], ["Honeypot", "Does the contract restrict transfers?"], ["Dev wallet activity", "Is the dev buying or selling?"]]}

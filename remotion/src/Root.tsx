@@ -11,6 +11,7 @@ import { OrbitPromo1, PROMO1_FRAMES } from "./orbit/Promo";
 import { AdSquare, AdWide, XFeature } from "./orbit/Ad";
 import { XDailyBoard, XReadCard, type DailyProps } from "./orbit/DailyX";
 import { XPump, type PumpProps } from "./orbit/Pump";
+import { XEdu, XPoll, type EduProps } from "./orbit/Edu";
 import { PkgCardPro, PkgCardUltra, PkgProVideo, PkgUltraVideo, pkgFrames } from "./orbit/Package";
 import { BrandAvatar, BrandAvatarWord, BrandHero, BrandHeroClean, BrandBot, BrandOG, BrandXHeader } from "./orbit/Brand";
 import P from "./data/project.json";
@@ -40,6 +41,8 @@ export const Root = () => (
     <Composition id="PkgUltraVideo" component={PkgUltraVideo} durationInFrames={pkgFrames("ultra")} fps={30} width={1080} height={1920} />
     <Still id="XDailyBoard" component={XDailyBoard} width={1600} height={900} defaultProps={{ date: "", reads: [] } as DailyProps} />
     <Still id="XReadCard" component={XReadCard} width={1600} height={900} defaultProps={{ date: "", reads: [], index: 0 } as DailyProps} />
+    <Still id="XEdu" component={XEdu} width={1600} height={900} defaultProps={{ code: "", kicker: "", title: "", points: [], panels: [] } as EduProps} />
+    <Still id="XPoll" component={XPoll} width={1600} height={900} defaultProps={{ code: "", question: "", options: [] }} />
     <Still id="XPump" component={XPump} width={1600} height={900} defaultProps={{ sym: "", ca: "", date: "", chart: "", headline: "", stats: [], bias: "", score: 0, checks: [] } as PumpProps} />
     <Still id="AdWide" component={AdWide} width={1600} height={900} />
     <Still id="AdSquare" component={AdSquare} width={1080} height={1080} />
