@@ -130,7 +130,7 @@ export const XDailyBoard: React.FC<DailyProps> = ({ reads, date }) => (
             </span>
           </div>
           <div style={{ position: "absolute", left: 22, right: 22, top: 74, bottom: 18, borderRadius: 10, overflow: "hidden" }}>
-            <Img src={staticFile(r.chart)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "left top" }} />
+            <Img src={staticFile(r.chart)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "right center" }} />
           </div>
         </div>
       ))}
