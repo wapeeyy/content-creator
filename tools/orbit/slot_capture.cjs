@@ -9,7 +9,9 @@ const path = require('path');
 const [outDir, job] = process.argv.slice(2);
 const KEY = process.env.ORBIT_OWNER_KEY;
 const SITE = 'https://www.orbitonsol.com/';
-const MAJORS = new Set(['SOL', 'WSOL', 'USDC', 'USDT', 'USD1', 'PYUSD', 'USDS', 'USDG', 'JITOSOL', 'MSOL', 'BSOL', 'JUPSOL', 'INF', 'CBBTC', 'WBTC', 'WETH', 'ETH', 'JUP', 'JTO', 'RAY', 'ORCA', 'EURC', 'FDUSD', 'SYRUPUSDC', 'JLP']);
+const MAJORS = new Set(['SOL', 'WSOL', 'USDC', 'USDT', 'USD1', 'PYUSD', 'USDS', 'USDG', 'JITOSOL', 'MSOL', 'BSOL', 'JUPSOL', 'INF', 'CBBTC', 'WBTC', 'WETH', 'ETH', 'JUP', 'JTO', 'RAY', 'ORCA', 'EURC', 'FDUSD', 'SYRUPUSDC', 'JLP',
+  // bridged / wrapped big coins (not Solana memecoins)
+  'ZEC', 'BTC', 'XBTC', 'TBTC', 'ZBTC', 'XRP', 'DOGE', 'SUI', 'HYPE', 'BNB', 'LINK', 'AVAX', 'TRX', 'TON', 'LTC', 'BCH', 'ADA', 'DOT', 'XLM', 'PAXG', 'XAUT', 'WBNB']);
 const nowMyt = () =>
   new Date().toLocaleString('en-GB', { timeZone: 'Asia/Kuala_Lumpur', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true }).replace(',', '');
 const log = (...a) => console.log('[slot]', ...a);
@@ -73,6 +75,11 @@ async function openList(b, list, sort) {
         sym: r.querySelector('.m-name b')?.textContent.trim(),
         pairQuote: (r.querySelector('.m-name small')?.textContent || '').split('·')[0].trim(),
         dex: ((r.querySelector('.m-name small')?.textContent || '').split('·')[1] || '').replace('NEW', '').trim(),
+        // liquidity as shown in this row (a same-ticker junk pool can't borrow the real pool's numbers)
+        shownLiq: (() => {
+          const m = (r.querySelector('.m-liq')?.textContent || '').replace(/Liq|[$,\s]/g, '').match(/^([\d.]+)([KMB]?)/i);
+          return m ? Number(m[1]) * ({ K: 1e3, M: 1e6, B: 1e9 }[m[2].toUpperCase()] || 1) : 0;
+        })(),
       })),
     );
     for (const r of rows) {
@@ -82,7 +89,7 @@ async function openList(b, list, sort) {
     }
     // skip majors / stables (and look-alike tickers) and dead pools with no liquidity (wash-traded volume)
     const ascii = (x) => x.normalize('NFKD').replace(/[^\x20-\x7e]/g, '?').toUpperCase();
-    const ok = (r) => r.sym && r.ca && !MAJORS.has(r.sym.toUpperCase()) && !/\?/.test(ascii(r.sym)) && (r.liq ?? 0) >= 20000;
+    const ok = (r) => r.sym && r.ca && !MAJORS.has(r.sym.toUpperCase()) && !/\?/.test(ascii(r.sym)) && (r.liq ?? 0) >= 20000 && r.shownLiq >= 20000;
     const seen = new Set();
     return rows.filter((r) => ok(r) && !seen.has(r.ca) && seen.add(r.ca));
   };
@@ -173,9 +180,19 @@ async function shotEls(p, sels, file) {
       continue;
     }
     await el.scrollIntoViewIfNeeded();
-    await p.waitForTimeout(300);
+    // wait until the page stops moving (cards above can still grow), then cut the element out of the full page
+    let a = null;
+    for (let i = 0; i < 10; i++) {
+      await p.waitForTimeout(700);
+      const n = await el.evaluate((e) => {
+        const r = e.getBoundingClientRect();
+        return { x: r.left, y: r.top + scrollY, width: r.width, height: r.height };
+      });
+      if (a && Math.abs(a.y - n.y) < 1 && Math.abs(a.height - n.height) < 1) break;
+      a = n;
+    }
     const f = `${file}-${parts.length}.png`;
-    await el.screenshot({ path: f });
+    await p.screenshot({ path: f, fullPage: true, clip: a });
     parts.push(f);
   }
   return parts;
@@ -259,18 +276,42 @@ async function pickCa(b, pick, used = []) {
       const [list, sort, title] =
         kind === 'table-volume' ? ['Top volume', 'vol', 'Top volume, last 24 hours'] : kind === 'table-new' ? ['New pairs', 'tx', 'New pairs, most active today'] : ['Most txns', 'tx1', 'Most transactions, last hour'];
       const { c, p, rows } = await openList(b, list, sort);
-      const four = rows.slice(0, 4);
-      await shotList(p, four, `${outDir}/list.png`);
-      await c.close();
+      // the coin page is the truth: skip rugged / dead coins (liquidity under $20K or down 90%+) and take the next row
+      const num = (t) => {
+        const m = (t || '').replace(/[$,]/g, '').match(/^(-?[\d.]+)([KMB]?)/i);
+        return m ? Number(m[1]) * ({ K: 1e3, M: 1e6, B: 1e9 }[m[2].toUpperCase()] || 1) : 0;
+      };
+      const four = [];
       const cards = [];
       meta.coins = [];
-      for (const r of four) {
-        const { c: cc, p: cp, info } = await openCoin(b, r.ca);
+      for (const r of rows) {
+        if (four.length === 4) break;
+        let { c: cc, p: cp, info } = await openCoin(b, r.ca);
+        // top 10 must be visible: one more try when holder data didn't load, else take the next coin
+        if (/Top 10 holders \| Unavailable/.test(info.safety || '')) {
+          await cc.close();
+          ({ c: cc, p: cp, info } = await openCoin(b, r.ca));
+          if (/Top 10 holders \| Unavailable/.test(info.safety || '')) {
+            log('skip', r.sym, 'top 10 unavailable');
+            await cc.close();
+            continue;
+          }
+        }
+        const liq = num(info.stats?.match(/LIQUIDITY \| ([^|]+)/)?.[1]);
+        const ch = Number(info.stats?.match(/\| ([-+]?[\d.]+)% 24h/)?.[1] ?? 0);
+        if (liq < 20000 || ch <= -90) {
+          log('skip', r.sym, 'liq', liq, 'change', ch);
+          await cc.close();
+          continue;
+        }
         const [f] = await shotEls(cp, ['.card.safety'], `${outDir}/safety-${r.sym}`);
+        four.push(r);
         cards.push({ label: `${r.sym} · quick safety check`, f, w: 362 });
         meta.coins.push({ sym: r.sym, ca: r.ca, tx1h: r.tx1, tx24h: r.tx24, vol24: r.vol24, stats: info.stats, safety: info.safety });
         await cc.close();
       }
+      await shotList(p, four, `${outDir}/list.png`);
+      await c.close();
       await compose(b, title, [[{ f: `${outDir}/list.png`, w: 1532 }], cards], `${outDir}/slot.png`);
     } else {
       let ca;
