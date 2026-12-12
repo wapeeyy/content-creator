@@ -339,7 +339,21 @@ async function pickCa(b, pick, used = []) {
         }
         if (!ca) throw new Error('no coin with a red flag found in the top lists');
       } else ca = await pickCa(b, pick);
-      const { c, p, info } = await openCoin(b, ca);
+      // the coin page is the truth: a dead / unsellable pick (liquidity under $20K, no sell route, down 90%+) -> next coin
+      let c, p, info;
+      const used = [];
+      for (let tries = 0; ; tries++) {
+        ({ c, p, info } = await openCoin(b, ca));
+        const m = (info.stats || '').match(/LIQUIDITY \| \$?([\d.,]+)([KMB]?)/i);
+        const liq = m ? Number(m[1].replace(/,/g, '')) * ({ K: 1e3, M: 1e6, B: 1e9 }[m[2].toUpperCase()] || 1) : 0;
+        const ch = Number(info.stats?.match(/\| ([-+]?[\d.]+)% 24h/)?.[1] ?? 0);
+        const dead = liq < 20000 || ch <= -90 || /Can you sell\? \| No/.test(info.safety || '');
+        if (!dead || pick.startsWith('ca=') || kind === 'coin-redflag' || tries >= 4) break;
+        log('skip', info.sym, ca, 'liq', liq, 'change', ch);
+        used.push(ca);
+        await c.close();
+        ca = await pickCa(b, pick === 'volume-any' ? 'volume1' : pick, used);
+      }
       Object.assign(meta, { ca, ...info });
       const title = `$${(info.sym || '').replace('$', '')} · ${info.name || ''}`;
       if (kind === 'coin-short') {
