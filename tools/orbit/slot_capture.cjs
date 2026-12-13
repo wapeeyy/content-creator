@@ -111,11 +111,21 @@ async function openList(b, list, sort) {
 }
 
 async function shotList(p, keep, file) {
-  await p.evaluate((idx) => {
+  // the list is live and re-sorts while coins are checked: find the rows again by ticker + quote + dex, not by position
+  await p.evaluate((want) => {
     const all = [...document.querySelectorAll('.m-row:not(.m-head)')];
-    all.forEach((r, i) => (r.style.display = idx.includes(i) ? '' : 'none'));
+    const key = (r) => {
+      const small = (r.querySelector('.m-name small')?.textContent || '').split('·');
+      return [r.querySelector('.m-name b')?.textContent.trim(), (small[0] || '').trim(), (small[1] || '').replace('NEW', '').trim()].join('|');
+    };
+    const show = new Set();
+    for (const w of want) {
+      const hit = all.find((r) => !show.has(r) && key(r) === w);
+      if (hit) show.add(hit);
+    }
+    all.forEach((r) => (r.style.display = show.has(r) ? '' : 'none'));
     document.querySelectorAll('.install, .sticky-cta, .trial-strip, .m-more, .m-load-more').forEach((x) => (x.style.display = 'none'));
-  }, keep.map((r) => r.i));
+  }, keep.map((r) => [r.sym, r.pairQuote, r.dex].join('|')));
   await p.waitForTimeout(600);
   const box = await p.evaluate(() => {
     const a = document.querySelector('.m-status') || document.querySelector('.m-table');
@@ -245,7 +255,7 @@ async function compose(b, title, blocks, file, width = 1600) {
   </style></head><body>
   <div class="bar"><b>ORBIT</b><span class="clock">${nowMyt()} MYT</span></div>
   <div class="sub">${title} · live screens from orbitonsol.com</div>
-  ${blocks.map((row) => `<div class="row">${row.map((x) => `<div class="blk">${x.label ? `<span>${x.label}</span>` : ''}${(Array.isArray(x.f) ? x.f : [x.f]).map((f) => `<img src="${img(f)}" style="width:${x.w}px">`).join('')}</div>`).join('')}</div>`).join('')}
+  ${blocks.map((row) => `<div class="row">${row.map((x) => `<div class="blk" style="max-width:${x.w}px">${x.label ? `<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${x.label}</span>` : ''}${(Array.isArray(x.f) ? x.f : [x.f]).map((f) => `<img src="${img(f)}" style="width:${x.w}px">`).join('')}</div>`).join('')}</div>`).join('')}
   </body></html>`;
   const c = await b.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
   const p = await c.newPage();
@@ -299,8 +309,10 @@ async function pickCa(b, pick, used = []) {
         }
         const liq = num(info.stats?.match(/LIQUIDITY \| ([^|]+)/)?.[1]);
         const ch = Number(info.stats?.match(/\| ([-+]?[\d.]+)% 24h/)?.[1] ?? 0);
-        if (liq < 20000 || ch <= -90) {
-          log('skip', r.sym, 'liq', liq, 'change', ch);
+        // the table row must be the same pool as the coin page (same ticker, other pool = wrong numbers)
+        const off = r.shownLiq > 0 && liq > 0 && Math.max(r.shownLiq, liq) / Math.min(r.shownLiq, liq) > 2.5;
+        if (liq < 20000 || ch <= -90 || off) {
+          log('skip', r.sym, 'liq', liq, 'row liq', r.shownLiq, 'change', ch);
           await cc.close();
           continue;
         }
